@@ -1,0 +1,27 @@
+---
+import { getCollection, render } from 'astro:content';
+import '@fontsource-variable/geist-mono';
+import 'katex/dist/katex.min.css';
+import Base from '../layouts/Base.astro';
+import DateLabel from '../components/DateLabel.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('posts')).map(post => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+---
+
+<Base {...post.data}>
+  <article>
+    <header>
+      <h1>{post.data.title}</h1>
+      <DateLabel date={post.data.date} month="long" />
+    </header>
+    <Content />
+  </article>
+</Base>

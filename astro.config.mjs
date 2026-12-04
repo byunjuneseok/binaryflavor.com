@@ -1,10 +1,28 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 
-// https://astro.build/config
 export default defineConfig({
   site: 'https://binaryflavor.com',
-  compressHTML: true,
-  // Hugo가 public/ 을 출력 디렉터리로 쓰고 있어 static/ 을 정적 자산 경로로 재활용
   publicDir: './static',
+  markdown: {
+    remarkPlugins: [remarkMath],
+    rehypePlugins: [rehypeKatex],
+    shikiConfig: {
+      theme: {
+        name: 'binaryflavor',
+        type: 'light',
+        colors: {
+          'editor.background': 'var(--color-inset)',
+          'editor.foreground': 'var(--color-ink)',
+        },
+        tokenColors: [
+          { scope: ['keyword', 'storage'], settings: { foreground: 'var(--color-syntax-keyword)' } },
+          { scope: ['constant', 'string', 'support.type'], settings: { foreground: 'var(--color-syntax-value)' } },
+          { scope: ['comment'], settings: { foreground: 'var(--color-secondary)' } },
+        ],
+      },
+    },
+  },
 });

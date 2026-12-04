@@ -1,13 +1,17 @@
 ---
+import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import './blog.css';
+
 interface Props {
   title?: string;
-  description?: string;
+  date?: Date;
+  notFound?: boolean;
 }
 
-const {
-  title = 'binaryflavor.com',
-  description = 'binaryflavor.com - Product Engineer, Mechanical Sympathy',
-} = Astro.props;
+const brand = 'binaryflavor.com';
+const { title, date, notFound = false } = Astro.props;
+const pageTitle = title ? `${title} · ${brand}` : brand;
+const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 
 <!doctype html>
@@ -15,75 +19,32 @@ const {
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    <meta name="description" content={description} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={title || '프로덕트 엔지니어 변준석의 기술 블로그'} />
+    <meta property="og:title" content={pageTitle} />
     <meta property="og:locale" content="ko_KR" />
-    <link rel="canonical" href="https://binaryflavor.com/" />
-
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon/favicon-16x16.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/images/favicon/apple-icon-180x180.png" />
-
-    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
-    />
+    <meta property="og:type" content={date ? 'article' : 'website'} />
+    {date && <meta property="article:published_time" content={date.toISOString()} />}
+    {notFound ? <meta name="robots" content="noindex" /> : (
+      <>
+        <link rel="canonical" href={canonical} />
+        <meta property="og:url" content={canonical.href} />
+      </>
+    )}
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/images/favicon/apple-icon-180x180.png" />
   </head>
   <body>
-    <main>
-      <slot />
-    </main>
+    <a class="skip" href="#main">본문으로 건너뛰기</a>
+    <header class="site-header">
+      <a class="brand" href="/">{brand}</a>
+      <nav aria-label="주 메뉴">
+        <a href="/" aria-current={!title ? 'page' : undefined}>posts</a>
+        <a href="/about/" aria-current={Astro.url.pathname === '/about/' ? 'page' : undefined}>about</a>
+        <a href="https://www.linkedin.com/in/byunjuneseok/">linkedin</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>Copyright © {new Date().getUTCFullYear()} 변준석</footer>
   </body>
 </html>
-
-<style is:global>
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-  }
-
-  :root {
-    color-scheme: light dark;
-    --ink: light-dark(#0c0c0c, #fafafa);
-    --paper: light-dark(#fff, #0c0c0c);
-    --muted: light-dark(#71717a, #a1a1aa);
-  }
-
-  body {
-    display: grid;
-    place-content: center;
-    min-height: 100svh;
-    padding: 24px;
-    background: var(--paper);
-    color: var(--ink);
-    font-family:
-      'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  main {
-    display: grid;
-    justify-items: center;
-    gap: clamp(16px, 2.8vw, 26px);
-  }
-
-  p {
-    color: var(--muted);
-    font-size: clamp(0.8125rem, 2.1vw, 0.9375rem);
-    font-weight: 400;
-    letter-spacing: -0.01em;
-    text-align: center;
-    text-wrap: balance;
-  }
-
-  ::selection {
-    background: var(--ink);
-    color: var(--paper);
-  }
-</style>

@@ -1,58 +1,8 @@
 ---
-// GitHub Pages는 정적 호스팅이라 임의 경로에 301을 줄 수 없다.
-// 404.html 에서 곧바로 루트로 보낸다. meta refresh 를 1차로 두어
-// 자바스크립트가 꺼져 있어도 동작하게 하고, location.replace 로
-// 히스토리에 404 항목이 남지 않도록 한다.
+import Base from '../layouts/Base.astro';
 ---
 
-<!doctype html>
-<html lang="ko">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex" />
-    <meta http-equiv="refresh" content="0; url=/" />
-    <title>binaryflavor.com</title>
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="canonical" href="https://binaryflavor.com/" />
-    <script is:inline>
-      location.replace('/');
-    </script>
-  </head>
-  <body>
-    <p><a href="/">binaryflavor.com</a></p>
-
-    <style>
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-      }
-
-      :root {
-        color-scheme: light dark;
-        --ink: light-dark(#0c0c0c, #fafafa);
-        --paper: light-dark(#fff, #0c0c0c);
-        --muted: light-dark(#71717a, #a1a1aa);
-      }
-
-      body {
-        display: grid;
-        place-content: center;
-        min-height: 100svh;
-        padding: 24px;
-        background: var(--paper);
-        color: var(--muted);
-        font-family:
-          'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
-          sans-serif;
-        font-size: 0.875rem;
-      }
-
-      a {
-        color: inherit;
-        text-decoration: none;
-      }
-    </style>
-  </body>
-</html>
+<Base title="글을 찾을 수 없습니다" notFound>
+  <h1>글을 찾을 수 없습니다</h1>
+  <p><a href="/">글 목록으로 돌아가기</a></p>
+</Base>

@@ -1,9 +1,17 @@
 ---
+import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
-import Wordmark from '../components/Wordmark.astro';
+import DateLabel from '../components/DateLabel.astro';
+
+const posts = (await getCollection('posts')).sort((a, b) => +b.data.date - +a.data.date);
 ---
 
 <Base>
-  <Wordmark />
-  <p>Mechanical sympathy</p>
+  <h1 class="sr-only">글 목록</h1>
+  {posts.length === 0 && <p>아직 올린 글이 없습니다.</p>}
+  <ul class="posts" role="list">
+    {posts.map(({ id, data }) => (
+      <li><a href={`/${id}/`}><span>{data.title}</span><DateLabel date={data.date} /></a></li>
+    ))}
+  </ul>
 </Base>

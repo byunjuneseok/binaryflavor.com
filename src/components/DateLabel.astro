@@ -1,0 +1,13 @@
+---
+interface Props {
+  date: Date;
+  month?: 'short' | 'long';
+}
+
+const { date, month = 'short' } = Astro.props;
+const display = date.toLocaleDateString('en-US', {
+  timeZone: 'UTC', year: 'numeric', month, day: 'numeric',
+});
+---
+
+<time lang="en" datetime={date.toISOString().slice(0, 10)}>{display}</time>
