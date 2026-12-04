@@ -24,4 +24,29 @@ const { Content } = await render(post);
     </header>
     <Content />
   </article>
+  <span class="sr-only" role="status" id="link-status"></span>
 </Base>
+
+<script>
+  const status = document.querySelector('#link-status')!;
+  if (navigator.clipboard) {
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('.heading-link')) {
+      link.ariaLabel = link.title = '이 절의 주소 복사';
+      let timer: number;
+      link.addEventListener('click', async event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        window.clearTimeout(timer);
+        status.textContent = '';
+        delete link.dataset.copied;
+        try {
+          await navigator.clipboard.writeText(link.href);
+          link.dataset.copied = '';
+          status.textContent = '이 절의 주소를 복사했습니다.';
+          timer = window.setTimeout(() => delete link.dataset.copied, 1800);
+        } catch {
+          status.textContent = '주소창에서 이 절의 주소를 복사할 수 있습니다.';
+        }
+      });
+    }
+  }
+</script>

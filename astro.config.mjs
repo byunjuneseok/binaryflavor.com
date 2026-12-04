@@ -1,14 +1,38 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
+import { rehypeHeadingIds } from '@astrojs/markdown-remark';
+import { visit } from 'unist-util-visit';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+
+function headingLinks() {
+  /** @param {import('hast').Root} tree */
+  return (tree) => {
+    visit(tree, 'element', node => {
+      const { id } = node.properties;
+      if (!/^h[2-6]$/.test(node.tagName) || !id) return;
+      node.children.push({
+        type: 'element',
+        tagName: 'a',
+        properties: {
+          className: ['heading-link'],
+          href: '#' + encodeURIComponent(id),
+          ariaLabel: '이 절의 링크',
+          ariaDescribedBy: [id],
+          title: '이 절의 링크',
+        },
+        children: [],
+      });
+    });
+  };
+}
 
 export default defineConfig({
   site: 'https://binaryflavor.com',
   publicDir: './static',
   markdown: {
     remarkPlugins: [remarkMath],
-    rehypePlugins: [rehypeKatex],
+    rehypePlugins: [rehypeKatex, rehypeHeadingIds, headingLinks],
     shikiConfig: {
       theme: {
         name: 'binaryflavor',

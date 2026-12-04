@@ -68,6 +68,24 @@ article header { margin-bottom: 1.25rem; }
 h2, h3 { margin: 2rem 0 .75rem; }
 h2 { font-size: 1.3125rem; }
 h3 { font-size: 1.125rem; }
+article :is(h2, h3, h4, h5, h6) { scroll-margin-top: 1.5rem; }
+.heading-link {
+  position: relative;
+  padding: .25rem .6rem;
+  font: 500 1rem/1.5 var(--sans);
+  color: var(--color-secondary);
+  text-decoration: none;
+  outline-offset: -2px;
+}
+/* Keep the link with the last word of a wrapped heading. */
+.heading-link::before { content: '\2060#'; }
+.heading-link:is(:hover, :focus-visible, [data-copied]) { color: var(--color-link); }
+.heading-link[data-copied]::before { visibility: hidden; }
+.heading-link[data-copied]::after { content: '✓'; position: absolute; inset: 0; display: grid; place-items: center; }
+@media (hover: hover) and (not (any-pointer: coarse)) {
+  :not(:hover, :focus-within, :target) > .heading-link:not([data-copied]) { opacity: 0; }
+}
+@media print { .heading-link { display: none; } }
 p, ul, ol, figure, pre, blockquote { margin: 1rem 0; }
 h2 + p, h3 + p { margin-top: 0; }
 article header + h2 { margin-top: 0; }
