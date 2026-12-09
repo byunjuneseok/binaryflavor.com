@@ -42,7 +42,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       </a>
       <nav aria-label="주 메뉴">
         <a href="/" aria-current={!title ? 'page' : undefined}>posts</a>
-        <a href="https://www.linkedin.com/in/byunjuneseok/">linkedin</a>
+        <a href="https://www.linkedin.com/in/byunjuneseok/" target="_blank" rel="noopener" aria-label="linkedin (새 탭에서 열림)">linkedin</a>
       </nav>
     </header>
     <main id="main"><slot /></main>
