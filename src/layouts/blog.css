@@ -46,7 +46,7 @@ a { color: var(--color-link); text-underline-offset: .18em; }
 .site-header a { display: block; line-height: 2.75rem; color: inherit; text-decoration: none; }
 .brand { max-width: 100%; }
 .brand img {
-  --wordmark-width: clamp(8.5rem, 24vw, 9.5rem);
+  --wordmark-width: clamp(10rem, 26vw, 12.5rem);
   width: var(--wordmark-width);
   max-width: 100%;
   height: auto;
