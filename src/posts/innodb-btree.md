@@ -1,6 +1,6 @@
 ---
 title: B+Tree index structures in InnoDB (번역)
-date: 2025-02-08
+date: 2024-02-08
 slug: b-tree-index-structures-in-innodb-번역
 tags: ["mysql", "database"]
 categories: ["mysql"]
