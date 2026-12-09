@@ -102,7 +102,7 @@ Flink 분산 스냅샷의 핵심 요소는 **스트림 배리어(stream barriers
 
 <figure><a class="illustration" href="./images/stream_aligning.svg"><img src="./images/stream_aligning.svg" alt="여러 입력의 배리어를 정렬하는 과정" width="1311" height="291" loading="lazy"></a></figure>
 
-둘 이상의 입력 스트림을 받는 연산자는 **스냅샷 배리어를 기준으로 입력 스트림을 동기화**해야 한다:
+입력 스트림이 둘 이상인 연산자는 **스냅샷 배리어를 기준으로 입력 스트림을 동기화**해야 한다.
 
 - 연산자가 들어오는 스트림에서 스냅샷 배리어 $n$을 받으면, 다른 입력에서도 배리어 $n$을 받을 때까지 해당 스트림에서 더 이상 레코드를 처리하지 않는다. 그렇지 않으면 스냅샷 $n$에 속하는 레코드와 스냅샷 $n+1$에 속하는 레코드가 섞이게 된다.
 - 마지막 스트림이 배리어 $n$을 받으면 연산자는 대기 중인 모든 출력 레코드를 내보낸 다음 스냅샷 $n$ 배리어 자체를 내보낸다.
@@ -121,7 +121,7 @@ Flink 분산 스냅샷의 핵심 요소는 **스트림 배리어(stream barriers
 기본값은 JobManager 메모리지만, 프로덕션에서는 분산 저장소(예: HDFS)를 사용해야 한다.
 상태 저장 후 연산자는 체크포인트를 확인하고, 출력으로 배리어를 내보낸 뒤 계속 진행한다.
 
-결과 스냅샷에는 다음이 포함된다:
+스냅샷에는 두 가지 정보가 담긴다.
 
 - 각 병렬 스트림 데이터 소스에 대해 스냅샷이 시작될 때 스트림의 오프셋/위치
 - 각 연산자에 대해 스냅샷의 일부로 저장된 상태에 대한 포인터
@@ -146,7 +146,7 @@ Flink 분산 스냅샷의 핵심 요소는 **스트림 배리어(stream barriers
 
 <figure><a class="illustration" href="./images/stream_unaligning.svg"><img src="./images/stream_unaligning.svg" alt="버퍼의 레코드를 함께 저장하는 비정렬 체크포인트" width="1311" height="291" loading="lazy"></a></figure>
 
-그림은 연산자가 배리어를 동기화하지 않고 체크포인트를 처리하는 방법을 보여준다:
+그림에서 연산자는 배리어를 동기화하지 않고 다음 순서로 체크포인트를 처리한다.
 
 - 연산자는 입력 버퍼에 저장된 첫 번째 배리어에 반응한다.
 - 즉시 출력 버퍼의 끝에 추가하여 다운스트림 연산자로 배리어를 전달한다.
@@ -195,7 +195,7 @@ State backend는 상태를 보유하는 데이터 구조를 정의하는 것 외
 ### State and Fault Tolerance in Batch Programs
 
 Flink는 배치 프로그램을 유한한 스트림을 가진 스트리밍 프로그램으로 실행한다.
-따라서 위의 개념은 배치 프로그램에도 스트리밍 프로그램과 동일하게 적용되지만 몇 가지 예외가 있다:
+앞서 설명한 개념은 배치 프로그램에도 적용된다. 다만 장애 복구와 상태 저장 방식에는 차이가 있다.
 
 - 배치 프로그램의 장애 허용성은 체크포인팅을 사용하지 않는다. 입력이 유한하기 때문에 장애 발생 시 스트림을 처음부터 완전히 재생하여 복구한다. 이 방식은 복구 비용이 증가하지만, 체크포인트를 생성하지 않으므로 정상 실행 시 처리 비용이 낮아진다.
 - 배치 실행 모드의 State backend는 key/value 인덱스가 아닌 단순화된 인메모리/아웃오브코어 데이터 구조를 사용한다.
@@ -250,7 +250,7 @@ TaskManager의 task slot 수는 동시 처리 태스크 수를 나타낸다.
 
 분산 실행을 위해 Flink는 연산자 서브태스크를 **task**로 **체이닝(chaining)** 한다.
 각 태스크는 하나의 스레드에 의해 실행된다.
-연산자를 태스크로 체이닝하는 것은 유용한 최적화이다: 스레드 간 핸드오버 및 버퍼링의 오버헤드를 줄이고, 지연을 줄이면서 전체 처리량을 증가시킨다.
+연산자를 하나의 태스크로 묶으면 스레드 간 핸드오버와 버퍼링 비용이 줄어 지연이 낮아지고 전체 처리량이 늘어난다.
 체이닝 동작은 구성 가능하다.
 
 아래 그림의 샘플 데이터 플로우는 5개의 서브태스크로 실행되므로 5개의 병렬 스레드로 실행된다.
@@ -277,7 +277,7 @@ TaskManager당 하나의 슬롯을 가지면 각 태스크 그룹이 별도의 J
 
 기본적으로 Flink는 서브태스크가 동일한 작업에서 온 것이라면 다른 태스크의 서브태스크인 경우에도 슬롯을 공유할 수 있도록 허용한다.
 결과적으로 하나의 슬롯이 작업의 전체 파이프라인을 보유할 수 있다.
-이러한 **slot sharing**을 허용하면 두 가지 주요 이점이 있다:
+**slot sharing**을 사용하면 필요한 슬롯 수를 쉽게 계산하고 리소스를 효율적으로 쓸 수 있다.
 
 - Flink 클러스터는 작업에서 사용되는 가장 높은 병렬성만큼의 task slot만 필요하다. 프로그램이 총 몇 개의 태스크(다양한 병렬성 포함)를 포함하는지 계산할 필요가 없다.
 
@@ -335,7 +335,7 @@ RocksDBStateBackend는 메모리와 디스크를 함께 사용하는 하이브�
 상태를 RocksDB에 저장하며, 체크포인트 생성 시 CheckpointStreamFactory가 제공하는 스트림으로 상태를 직렬화한다.
 이 State Backend는 메모리를 초과하는 매우 큰 상태를 저장할 수 있으며, 메모리를 넘어선 데이터를 디스크로 spill한다.
 
-RocksDB는 다음과 같은 특성을 가진다:
+RocksDB의 주요 특성은 다음과 같다.
 
 - 작은 상태: 주로 메모리(MemTable, Block Cache)에서 처리하여 빠른 성능 유지
 - 큰 상태: 메모리를 초과하면 자동으로 디스크(SST - Sorted String Table 파일)로 저장되어 테라바이트급 상태 처리 가능
@@ -344,7 +344,7 @@ RocksDB는 다음과 같은 특성을 가진다:
 ### Checkpoint와 Durable Storage
 
 두 State Backend 모두 장애 복구를 위해 주기적으로 상태를 Durable Storage에 체크포인팅한다.
-Amazon Managed Service for Apache Flink에서는 [Amazon S3를 Durable Storage로 사용](https://docs.aws.amazon.com/managed-flink/latest/java/troubleshooting-checkpoints.html)한다:
+Amazon Managed Service for Apache Flink는 체크포인트를 [Amazon S3에 저장한다](https://docs.aws.amazon.com/managed-flink/latest/java/troubleshooting-checkpoints.html).
 
 - 로컬 상태: RocksDB 또는 JVM Heap에 저장
 - Checkpoint 시: 상태를 S3에 업로드
@@ -362,7 +362,7 @@ RocksDB는 TaskManager 프로세스 내에 네이티브 스레드로 임베디�
 LSM-Tree (Log-Structured Merge-Tree)는 쓰기 성능을 극대화한 디스크 기반 데이터 구조로, Apache Flink의 RocksDB State Backend에서 사용한다.
 전통적인 B-Tree와 달리, LSM-Tree는 쓰기 작업을 먼저 메모리에 수행한 후 주기적으로 디스크로 플러시하여 높은 쓰기 처리량을 달성한다.
 
-LSM-Tree는 메모리 영역과 디스크 영역으로 나뉘며, 디스크는 여러 레벨(Level)로 구성된다:
+LSM-Tree는 메모리 영역과 디스크 영역으로 나뉜다. 디스크 영역은 여러 레벨(Level)로 구성된다.
 
 <figure><a class="illustration" href="./images/lsm.png"><img src="./images/lsm.png" alt="LSM 트리의 계층별 데이터 구조" width="3160" height="1480" loading="lazy"></a></figure>
 
@@ -372,7 +372,7 @@ LSM-Tree의 쓰기는 메모리 중심으로 최적화되어 있다.
 새로운 데이터가 들어오면 먼저 MemTable이라는 메모리 내 자료구조에 기록한다.
 MemTable은 정렬된 상태를 유지하며, 쓰기 작업은 $O(1)$ 시간 복잡도로 매우 빠르게 수행한다.
 
-Flink는 MemTable의 크기를 다음과 같이 설정한다:
+Flink는 아래 설정으로 MemTable의 크기를 지정한다.
 
 ```java
 // RocksDBConfigurableOptions.java:224-230
@@ -401,7 +401,7 @@ MemTable이 설정된 크기(Flink 기본값 64MB)에 도달하면 Immutable Mem
 백그라운드에서는 Immutable MemTable을 디스크로 플러시(Flush)한다.
 이때 Level 0 SST 파일이 생성되며, 이 파일들은 정렬되어 있지만 서로 간에 키 범위가 겹칠 수 있다.
 
-Flink는 SST 파일의 크기를 다음과 같이 제어한다:
+Flink에서 SST 파일의 크기를 제어하는 설정은 다음과 같다.
 
 ```java
 // RocksDBConfigurableOptions.java:208-214
@@ -429,7 +429,7 @@ Level 0에 파일이 쌓이면, RocksDB는 자동으로 Compaction 프로세스�
 Compaction은 여러 SST 파일을 병합하여 상위 레벨(Level 1, 2, 3...)로 이동시킨다.
 이 과정에서 중복된 키는 최신 값으로 통합되고, 삭제된 데이터는 실제로 제거되어 공간이 회수된다.
 
-Flink는 기본적으로 LEVEL Compaction 방식을 사용한다:
+Flink의 기본 Compaction 방식은 LEVEL이다.
 
 ```java
 // RocksDBConfigurableOptions.java:136-148
@@ -542,7 +542,7 @@ opt.setTableFormatConfig(blockBasedTableConfig);
 ### Flink의 최적화 설정
 
 Flink는 사용 환경에 따라 사전 정의된 옵션을 제공한다.
-SPINNING_DISK_OPTIMIZED는 HDD 환경을 위한 기본 설정이고, SPINNING_DISK_OPTIMIZED_HIGH_MEM은 더 많은 메모리를 사용하여 성능을 향상시킨다:
+SPINNING_DISK_OPTIMIZED는 HDD 환경을 위한 기본 설정이다. SPINNING_DISK_OPTIMIZED_HIGH_MEM은 성능을 높이기 위해 메모리를 더 사용한다.
 
 ```java
 // PredefinedOptions.java:76-86
@@ -581,7 +581,7 @@ HIGH_MEM 설정은 Block Cache를 256MB로, Write Buffer를 64MB로 설정하고
 
 RocksDB가 Flink에서 효율적인 이유는 다음과 같이 정리해볼 수 있다.
 1. 빠른 쓰기: 메모리의 MemTable에 $O(1)$로 직접 기록
-2. 효율적인 읽기:
+2. 효율적인 읽기
    - Bloom Filter로 불필요한 디스크 I/O 제거
    - Block Cache로 자주 접근하는 데이터를 메모리에 유지
    - 정렬된 SST 파일에서 이진 탐색으로 빠른 검색
